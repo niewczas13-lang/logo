@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Salty Butter — Logo Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #1a1a2a;
+    color: #FBF8F1;
+    padding: 20px;
+    min-height: 100dvh;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    color: #BED9F4;
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 6px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #E8B8A8;
+    margin: 6px 0 24px;
+  }
+
+  /* Karty logo */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #222236;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid rgba(251,248,241,0.05);
+  }
+  .card-header {
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #BED9F4;
+    display: block;
+  }
+  .card-size {
+    font-size: 10px;
+    color: rgba(251,248,241,0.3);
+  }
+
+  /* Kontrolki */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .control-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(251,248,241,0.35);
+  }
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mini-swatches {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mini-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 2.5px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+    flex-shrink: 0;
+  }
+  .mini-swatch:hover { transform: scale(1.1); }
+  .mini-swatch.active { border-color: #FBF8F1; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    height: 6px;
+    accent-color: #BED9F4;
+    cursor: pointer;
+  }
+  .range-value {
+    font-size: 11px;
+    color: #BED9F4;
+    min-width: 38px;
+    text-align: right;
+    font-family: monospace;
+    flex-shrink: 0;
+  }
+
+  .custom-color-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 2px;
+  }
+  .custom-color-input {
+    width: 80px;
+    background: #1a1a2a;
+    color: #FBF8F1;
+    border: 1px solid rgba(251,248,241,0.15);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: monospace;
+  }
+  .custom-color-input:focus {
+    outline: none;
+    border-color: #BED9F4;
+  }
+  .custom-color-btn {
+    background: rgba(251,248,241,0.1);
+    color: #FBF8F1;
+    border: 1px solid rgba(251,248,241,0.15);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .custom-color-btn:hover, .custom-color-btn:active {
+    background: rgba(251,248,241,0.2);
+  }
+
+  select {
+    background: #1a1a2a;
+    color: #FBF8F1;
+    border: 1px solid rgba(251,248,241,0.15);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    width: 100%;
+    max-width: 200px;
+  }
+
+  /* Canvas */
+  .canvas-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 10px;
+    background: repeating-conic-gradient(rgba(251,248,241,0.03) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+    overflow: hidden;
+  }
+  canvas {
+    border-radius: 6px;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Przycisk */
+  .btn {
+    background: #BED9F4;
+    color: #2C2C3A;
+    border: none;
+    padding: 14px 28px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 12px;
+    width: 100%;
+  }
+  .btn:hover, .btn:active { background: #F0E4A0; }
+  .btn-row {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Desktop */
+  @media (min-width: 640px) {
+    body { padding: 30px; }
+    h1 { font-size: 28px; }
+    .card { padding: 24px; }
+    .controls {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .control-group { min-width: 140px; }
+    .slider-row { width: auto; min-width: 180px; }
+    input[type="range"] { width: 130px; flex: none; }
+    .mini-swatch { width: 24px; height: 24px; }
+    .btn { width: auto; padding: 12px 32px; }
+    select { width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<h1>SALTY BUTTER</h1>
+<p class="subtitle">LOGO GENERATOR — klikaj kolory, przesuwaj suwaki, pobieraj PNG</p>
+
+<div class="cards" id="cards"></div>
+
+<script>
+const COLORS = {
+  cream:  '#FBF8F1',
+  butter: '#F0E4A0',
+  blush:  '#E8B8A8',
+  sky:    '#BED9F4',
+  honey:  '#C9A24E',
+  poppy:  '#C84B4B',
+  ink:    '#2C2C3A',
+  chalk:  '#F2EDE4',
+  mist:   '#E4DDD0',
+  white:  '#FFFFFF',
+  black:  '#000000',
+  transparent: 'transparent'
+};
+
+const BG_COLORS = ['cream','butter','ink','chalk','mist','white','black','transparent'];
+const TEXT_COLORS = ['sky','honey','ink','blush','poppy','cream','white','black'];
+
+const LOGOS = [
+  {
+    id: 'main',
+    title: 'Logo glowne',
+    desc: 'Do strony, emaili, materialow',
+    filename: 'salty-butter-logo',
+    w: 1200, h: 400,
+    type: 'text',
+    defaults: { bg: 'cream', text: 'sky', spacing: 6, fontSize: 120, weight: '800' }
+  },
+  {
+    id: 'square',
+    title: 'Logo kwadratowe',
+    desc: 'Social media, profilowki',
+    filename: 'salty-butter-square',
+    w: 512, h: 512,
+    type: 'text',
+    defaults: { bg: 'cream', text: 'sky', spacing: 3, fontSize: 72, weight: '800' }
+  },
+  {
+    id: 'pwa512',
+    title: 'Ikona PWA 512x512',
+    desc: 'icon-512.png',
+    filename: 'icon-512',
+    w: 512, h: 512,
+    type: 'icon',
+    defaults: { bg: 'cream', text: 'sky', fontSize: 180, weight: '800' }
+  },
+  {
+    id: 'pwa192',
+    title: 'Ikona PWA 192x192',
+    desc: 'icon-192.png',
+    filename: 'icon-192',
+    w: 192, h: 192,
+    type: 'icon',
+    defaults: { bg: 'cream', text: 'sky', fontSize: 68, weight: '800' }
+  },
+  {
+    id: 'apple',
+    title: 'Apple Icon 180x180',
+    desc: 'apple-icon.png',
+    filename: 'apple-icon',
+    w: 180, h: 180,
+    type: 'icon',
+    defaults: { bg: 'cream', text: 'sky', fontSize: 64, weight: '800' }
+  },
+  {
+    id: 'dark',
+    title: 'Wariant ciemny',
+    desc: 'Na ciemnym tle, Stories',
+    filename: 'salty-butter-dark',
+    w: 1200, h: 400,
+    type: 'text',
+    defaults: { bg: 'ink', text: 'sky', spacing: 6, fontSize: 120, weight: '800' }
+  },
+  {
+    id: 'transp',
+    title: 'Przezroczyste tlo',
+    desc: 'Do nakladania na zdjecia',
+    filename: 'salty-butter-transparent',
+    w: 1200, h: 400,
+    type: 'text',
+    defaults: { bg: 'transparent', text: 'white', spacing: 6, fontSize: 120, weight: '800' }
+  }
+];
+
+const state = {};
+
+function init() {
+  const container = document.getElementById('cards');
+
+  LOGOS.forEach(logo => {
+    state[logo.id] = { ...logo.defaults };
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = buildCard(logo);
+    container.appendChild(card);
+    setupListeners(logo);
+  });
+
+  document.fonts.ready.then(() => {
+    LOGOS.forEach(logo => render(logo));
+  });
+}
+
+function buildCard(logo) {
+  const d = logo.defaults;
+  const isText = logo.type === 'text';
+
+  const spacingMin = -15;
+  const spacingMax = 30;
+  const fontMin = Math.round(logo.type === 'icon' ? logo.w * 0.15 : logo.h * 0.12);
+  const fontMax = Math.round(logo.type === 'icon' ? logo.w * 0.55 : logo.h * 0.45);
+
+  let spacingControl = '';
+  if (isText) {
+    spacingControl = `
+      <div class="control-group">
+        <span class="control-label">Letter spacing</span>
+        <div class="slider-row">
+          <input type="range" id="spacing-${logo.id}" min="${spacingMin}" max="${spacingMax}" value="${d.spacing}" step="1">
+          <span class="range-value" id="spacing-val-${logo.id}">${d.spacing}px</span>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card-header">
+      <span class="card-title">${logo.title}</span>
+      <span class="card-size">${logo.w}x${logo.h} — ${logo.desc}</span>
+    </div>
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">Tlo</span>
+        <div class="mini-swatches" id="bg-swatches-${logo.id}">
+          ${BG_COLORS.map(name => `
+            <div class="mini-swatch ${name === d.bg ? 'active' : ''}"
+                 style="background:${name === 'transparent' ? 'repeating-conic-gradient(#444 0% 25%, #666 0% 50%) 50% / 8px 8px' : COLORS[name]}"
+                 data-logo="${logo.id}" data-prop="bg" data-color="${name}"
+                 title="${name}"></div>
+          `).join('')}
+        </div>
+        <div class="custom-color-row">
+          <input type="text" class="custom-color-input" id="bg-custom-${logo.id}" placeholder="#hex" inputmode="text">
+          <button class="custom-color-btn" onclick="applyCustomColor('${logo.id}','bg')">Ustaw</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Kolor tekstu</span>
+        <div class="mini-swatches" id="text-swatches-${logo.id}">
+          ${TEXT_COLORS.map(name => `
+            <div class="mini-swatch ${name === d.text ? 'active' : ''}"
+                 style="background:${COLORS[name]}"
+                 data-logo="${logo.id}" data-prop="text" data-color="${name}"
+                 title="${name}"></div>
+          `).join('')}
+        </div>
+        <div class="custom-color-row">
+          <input type="text" class="custom-color-input" id="text-custom-${logo.id}" placeholder="#hex" inputmode="text">
+          <button class="custom-color-btn" onclick="applyCustomColor('${logo.id}','text')">Ustaw</button>
+        </div>
+      </div>
+      ${spacingControl}
+      <div class="control-group">
+        <span class="control-label">Rozmiar fontu</span>
+        <div class="slider-row">
+          <input type="range" id="fontsize-${logo.id}" min="${fontMin}" max="${fontMax}" value="${d.fontSize}" step="1">
+          <span class="range-value" id="fontsize-val-${logo.id}">${d.fontSize}px</span>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Grubosc</span>
+        <select id="weight-${logo.id}">
+          <option value="400" ${d.weight==='400'?'selected':''}>Regular</option>
+          <option value="500" ${d.weight==='500'?'selected':''}>Medium</option>
+          <option value="600" ${d.weight==='600'?'selected':''}>SemiBold</option>
+          <option value="700" ${d.weight==='700'?'selected':''}>Bold</option>
+          <option value="800" ${d.weight==='800'?'selected':''}>ExtraBold</option>
+        </select>
+      </div>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="canvas-${logo.id}" width="${logo.w}" height="${logo.h}"></canvas>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="download('${logo.id}')">Pobierz PNG</button>
+    </div>
+  `;
+}
+
+function setupListeners(logo) {
+  // Swatch clicks
+  document.querySelectorAll(`[data-logo="${logo.id}"]`).forEach(swatch => {
+    swatch.addEventListener('click', () => {
+      const prop = swatch.dataset.prop;
+      const color = swatch.dataset.color;
+      state[logo.id][prop] = color;
+
+      const container = prop === 'bg'
+        ? document.getElementById(`bg-swatches-${logo.id}`)
+        : document.getElementById(`text-swatches-${logo.id}`);
+      container.querySelectorAll('.mini-swatch').forEach(s => s.classList.remove('active'));
+      swatch.classList.add('active');
+
+      // Wyczysc custom input
+      document.getElementById(`${prop}-custom-${logo.id}`).value = '';
+
+      render(logo);
+    });
+  });
+
+  // Spacing slider
+  const spacingSlider = document.getElementById(`spacing-${logo.id}`);
+  if (spacingSlider) {
+    spacingSlider.addEventListener('input', () => {
+      state[logo.id].spacing = parseInt(spacingSlider.value);
+      document.getElementById(`spacing-val-${logo.id}`).textContent = spacingSlider.value + 'px';
+      render(logo);
+    });
+  }
+
+  // Font size slider
+  const fontSlider = document.getElementById(`fontsize-${logo.id}`);
+  if (fontSlider) {
+    fontSlider.addEventListener('input', () => {
+      state[logo.id].fontSize = parseInt(fontSlider.value);
+      document.getElementById(`fontsize-val-${logo.id}`).textContent = fontSlider.value + 'px';
+      render(logo);
+    });
+  }
+
+  // Weight select
+  const weightSelect = document.getElementById(`weight-${logo.id}`);
+  if (weightSelect) {
+    weightSelect.addEventListener('change', () => {
+      state[logo.id].weight = weightSelect.value;
+      render(logo);
+    });
+  }
+
+  // Custom color — Enter key
+  ['bg', 'text'].forEach(prop => {
+    const input = document.getElementById(`${prop}-custom-${logo.id}`);
+    if (input) {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCustomColor(logo.id, prop);
+        }
+      });
+    }
+  });
+}
+
+function render(logo) {
+  const s = state[logo.id];
+  const canvas = document.getElementById(`canvas-${logo.id}`);
+  const ctx = canvas.getContext('2d');
+  const w = logo.w;
+  const h = logo.h;
+
+  ctx.clearRect(0, 0, w, h);
+
+  if (logo.type === 'icon') {
+    const radius = w * 0.15;
+    ctx.beginPath();
+    ctx.moveTo(radius, 0);
+    ctx.lineTo(w - radius, 0);
+    ctx.quadraticCurveTo(w, 0, w, radius);
+    ctx.lineTo(w, h - radius);
+    ctx.quadraticCurveTo(w, h, w - radius, h);
+    ctx.lineTo(radius, h);
+    ctx.quadraticCurveTo(0, h, 0, h - radius);
+    ctx.lineTo(0, radius);
+    ctx.quadraticCurveTo(0, 0, radius, 0);
+    ctx.closePath();
+
+    if (s.bg !== 'transparent') {
+      ctx.fillStyle = COLORS[s.bg] || s.bg;
+      ctx.fill();
+    }
+
+    ctx.fillStyle = COLORS[s.text] || s.text;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${s.weight} ${s.fontSize}px 'Syne', sans-serif`;
+    ctx.fillText('SB', w / 2, h / 2 + s.fontSize * 0.03);
+
+  } else {
+    if (s.bg !== 'transparent') {
+      ctx.fillStyle = COLORS[s.bg] || s.bg;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    ctx.fillStyle = COLORS[s.text] || s.text;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const spacing = s.spacing || 0;
+    const lineGap = s.fontSize * 0.15;
+
+    drawSpacedText(ctx, 'SALTY', w / 2, h / 2 - s.fontSize * 0.5 - lineGap, spacing, s.fontSize, s.weight);
+    drawSpacedText(ctx, 'BUTTER', w / 2, h / 2 + s.fontSize * 0.5 + lineGap, spacing, s.fontSize, s.weight);
+  }
+}
+
+function drawSpacedText(ctx, text, x, y, spacing, fontSize, weight) {
+  ctx.font = `${weight} ${fontSize}px 'Syne', sans-serif`;
+
+  let totalWidth = 0;
+  for (let i = 0; i < text.length; i++) {
+    totalWidth += ctx.measureText(text[i]).width;
+    if (i < text.length - 1) totalWidth += spacing;
+  }
+
+  let currentX = x - totalWidth / 2;
+  for (let i = 0; i < text.length; i++) {
+    const charWidth = ctx.measureText(text[i]).width;
+    ctx.fillText(text[i], currentX + charWidth / 2, y);
+    currentX += charWidth + spacing;
+  }
+}
+
+function applyCustomColor(logoId, prop) {
+  const input = document.getElementById(`${prop}-custom-${logoId}`);
+  let hex = input.value.trim();
+  if (!hex) return;
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)) {
+    input.style.borderColor = '#C84B4B';
+    setTimeout(() => input.style.borderColor = '', 1000);
+    return;
+  }
+
+  const customName = 'custom_' + prop + '_' + logoId;
+  COLORS[customName] = hex;
+  state[logoId][prop] = customName;
+
+  // Odznacz swatche
+  const container = document.getElementById(`${prop}-swatches-${logoId}`);
+  container.querySelectorAll('.mini-swatch').forEach(s => s.classList.remove('active'));
+
+  input.style.borderColor = '#BED9F4';
+  setTimeout(() => input.style.borderColor = '', 1000);
+
+  const logo = LOGOS.find(l => l.id === logoId);
+  render(logo);
+}
+
+function download(logoId) {
+  const logo = LOGOS.find(l => l.id === logoId);
+  const canvas = document.getElementById(`canvas-${logoId}`);
+  const link = document.createElement('a');
+  link.download = logo.filename + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+init();
+</script>
+
+</body>
+</html>
